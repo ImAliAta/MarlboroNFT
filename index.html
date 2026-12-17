@@ -1,0 +1,1746 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080808">
+  <meta name="description" content="وب‌سایت MarlboroNFT">
+  <title>MarlboroNFT</title>
+
+  <script>
+    // فعال‌سازی حالت بارگذاری فقط وقتی JavaScript در دسترس است؛
+    // در صورت غیرفعال بودن JS، محتوای سایت همچنان قابل مشاهده می‌ماند.
+    document.documentElement.classList.add('js');
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lalezar&display=swap" rel="stylesheet">
+
+  <style>
+    /* =========================================================
+       1) DESIGN TOKENS | تنظیمات اصلی ظاهر سایت
+       برای تغییر رنگ، فاصله، سایه و سرعت انیمیشن‌ها از اینجا شروع کن.
+       ========================================================= */
+    :root {
+      color-scheme: dark;
+      --page-bg: #080808;
+      --page-bg-soft: #111111;
+      --surface: rgba(16, 16, 16, 0.96);
+      --surface-raised: #1b1b1b;
+      --surface-soft: #0d0d0d;
+      --text: #ffffff;
+      --muted: rgba(255,255,255,0.68);
+      --accent: #e0001b;
+      --accent-strong: #ff2b3f;
+      --accent-deep: #a90014;
+      --purple: #c90018;
+      --border: rgba(255, 255, 255, 0.13);
+      --border-strong: rgba(255, 0, 0, 0.36);
+      --shadow: 0 18px 55px rgba(0, 0, 0, 0.24);
+      --shadow-hover: 0 22px 58px rgba(0, 0, 0, 0.34);
+      --radius: 24px;
+      --radius-small: 17px;
+      --content-width: 1080px;
+
+      /* زمان‌بندی مشترک انیمیشن‌ها مطابق معیارهای پذیرش */
+      --motion-fast: 180ms;
+      --motion-normal: 230ms;
+      --motion-panel: 360ms;
+      --motion-entry: 480ms;
+      --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* فونت واحد کل سایت؛ در صورت قطع اینترنت از فونت جایگزین استفاده می‌شود. */
+    html, body, body * {
+      font-family: "Lalezar", Tahoma, sans-serif;
+    }
+    button, input, textarea, select { font: inherit; }
+
+    /* =========================================================
+       2) پایه و پس‌زمینه
+       ========================================================= */
+    * { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      /* فضای کافی برای اینکه مقصد لینک‌های داخلی پشت هدر ثابت پنهان نشود. */
+      scroll-padding-top: 110px;
+    }
+
+    body {
+      min-width: 320px;
+      margin: 0;
+      color: var(--text);
+      background: linear-gradient(180deg, #080808 0%, #101010 55%, #000000 100%);
+      font-family: "Lalezar", Tahoma, sans-serif;
+      line-height: 1.85;
+      /* از overflow: clip استفاده می‌کنیم تا اسکرول افقی بسته بماند،
+         اما رفتار position: sticky هدر تحت تأثیر یک scroll-container ناخواسته قرار نگیرد. */
+      overflow-x: clip;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      opacity: 0.16;
+      background-image: linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+      background-size: 46px 46px;
+      mask-image: linear-gradient(to bottom, black, transparent 82%);
+    }
+
+    a { color: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    img, svg { max-width: 100%; }
+
+    a:focus-visible,
+    button:focus-visible {
+      outline: 3px solid var(--accent-strong);
+      outline-offset: 4px;
+    }
+
+    .container {
+      width: min(var(--content-width), calc(100% - 48px));
+      margin-inline: auto;
+    }
+
+    /* باکس‌های مستقل و مشترک سایت */
+    .panel {
+      position: relative;
+      min-width: 0;
+      margin-top: 22px;
+      padding: 28px;
+      overflow: hidden;
+      background: linear-gradient(145deg, rgba(14, 14, 14, 0.98), rgba(0, 0, 0, 0.97));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 0 0 20px;
+    }
+
+    /* ردیف عنوان ماشین‌حساب؛ آیکون هشدار در دورترین سمت چپ قرار می‌گیرد. */
+    .converter-heading-row {
+      display: flex;
+      direction: ltr;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .converter-heading-row .section-heading {
+      direction: rtl;
+      flex: 1 1 auto;
+      min-width: 0;
+      margin: 0;
+    }
+
+    .estimate-warning {
+      display: grid;
+      justify-items: start;
+      gap: 9px;
+      flex: 0 0 auto;
+    }
+
+    .estimate-warning-button {
+      display: inline-grid;
+      width: 40px;
+      height: 40px;
+      place-items: center;
+      padding: 0;
+      color: #ffffff;
+      background: rgba(224, 0, 27, .14);
+      border: 1px solid #ff263d;
+      border-radius: 50%;
+      cursor: pointer;
+      transition: background var(--motion-normal) var(--ease-standard),
+        box-shadow var(--motion-normal) var(--ease-standard),
+        transform var(--motion-normal) var(--ease-standard);
+    }
+
+    .estimate-warning-button svg {
+      width: 21px;
+      height: 21px;
+      stroke: currentColor;
+    }
+
+    .estimate-warning-button[aria-expanded="true"] {
+      background: #d90020;
+      box-shadow: 0 0 0 4px rgba(224, 0, 27, .13);
+    }
+
+    .estimate-warning-button:active { transform: scale(.94); }
+
+    .estimate-warning-message {
+      max-width: 320px;
+      padding: 10px 13px;
+      color: #ffffff;
+      background: #23070b;
+      border: 1px solid rgba(255, 38, 61, .65);
+      border-radius: 12px;
+      direction: rtl;
+      text-align: right;
+      font-size: 13px;
+      line-height: 1.8;
+      opacity: 0;
+      transform: translateY(-5px);
+      transition: opacity var(--motion-normal) var(--ease-standard),
+        transform var(--motion-normal) var(--ease-standard);
+    }
+
+    .estimate-warning-message.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 520px) {
+      .converter-heading-row { align-items: flex-start; gap: 10px; }
+      .estimate-warning { gap: 6px; }
+      .estimate-warning-button { width: 38px; height: 38px; }
+      .estimate-warning-message { max-width: min(250px, calc(100vw - 120px)); }
+    }
+
+    .heading-mark {
+      display: inline-block;
+      width: 5px;
+      height: 25px;
+      flex: 0 0 5px;
+      border-radius: 20px;
+      background: linear-gradient(180deg, var(--accent-strong), var(--purple));
+      box-shadow: 0 0 18px rgba(255, 0, 0, 0.28);
+    }
+
+    .section-title {
+      margin: 0;
+      color: var(--text);
+      font-size: 22px;
+      line-height: 1.5;
+      font-weight: 900;
+    }
+
+    .muted-text { color: var(--muted); }
+
+    /* =========================================================
+       3) بخش معرفی بالای سایت
+       دسکتاپ: لوگو سمت چپ، متن معرفی سمت راست.
+       عکس لوگو و متن‌ها را در همین قسمت HTML عوض کن.
+       ========================================================= */
+    .top-intro {
+      display: grid;
+      direction: ltr; /* باعث می‌شود ستون اول واقعاً سمت چپ باشد. */
+      grid-template-columns: 150px minmax(0, 1fr);
+      align-items: center;
+      gap: 28px;
+      margin-top: 30px;
+      padding: 30px 34px;
+      background:
+        radial-gradient(ellipse at 4% 50%, rgba(255, 0, 0, 0.12), transparent 22rem),
+        linear-gradient(135deg, rgba(18, 18, 18, 0.98), rgba(0, 0, 0, 0.98));
+      border-color: rgba(255, 0, 0, 0.18);
+    }
+
+    .logo-frame {
+      display: grid;
+      place-items: center;
+      width: 150px;
+      aspect-ratio: 1;
+      padding: 11px;
+      border: 1px solid rgba(255, 0, 0, 0.30);
+      border-radius: 27px;
+      background: linear-gradient(145deg, rgba(255, 0, 0, 0.12), rgba(255, 0, 0, 0.07));
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.20), inset 0 1px rgba(255,255,255,.07);
+    }
+
+    .top-logo {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 18px;
+    }
+
+    .intro-copy {
+      min-width: 0;
+      direction: rtl;
+      text-align: right;
+    }
+
+    .intro-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 8px;
+      color: var(--accent-strong);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .2px;
+    }
+
+    .intro-eyebrow::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-strong);
+      box-shadow: 0 0 12px var(--accent);
+    }
+
+    .intro-copy h1 {
+      margin: 0 0 12px;
+      font-size: clamp(24px, 3vw, 32px);
+      line-height: 1.5;
+      font-weight: 900;
+    }
+
+    .intro-lines {
+      display: grid;
+      gap: 5px;
+    }
+
+    .intro-lines p {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      margin: 0;
+      color: rgba(255,255,255,0.84);
+      font-size: 14px;
+    }
+
+    .intro-lines p::before {
+      content: "";
+      width: 5px;
+      height: 5px;
+      flex: 0 0 5px;
+      margin-top: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    /* =========================================================
+       4) هدر و منو
+       در دسکتاپ: گزینه‌ها سمت چپ و نام سایت سمت راست.
+       لینک‌ها در همین nav قابل تغییر هستند.
+       ========================================================= */
+    .site-header {
+      /* هدر هنگام اسکرول زیر لبه بالایی صفحه می‌چسبد و همراه کاربر می‌ماند.
+         top و z-index باعث می‌شوند منو روی محتوای بعدی قابل مشاهده و کلیک باشد. */
+      position: sticky;
+      top: 10px;
+      z-index: 1000;
+      margin-top: 18px;
+      padding: 17px 22px;
+      background: rgba(0, 0, 0, 0.97);
+      box-shadow: 0 16px 42px rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .header-inner {
+      display: flex;
+      direction: ltr;
+      align-items: center;
+      justify-content: space-between;
+      gap: 22px;
+    }
+
+    .main-nav {
+      display: flex;
+      direction: rtl;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .nav-link {
+      display: inline-flex;
+      min-height: 43px;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 15px;
+      color: rgba(255,255,255,0.88);
+      background: #171717;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 800;
+      transition:
+        color var(--motion-fast) var(--ease-standard),
+        background var(--motion-fast) var(--ease-standard),
+        border-color var(--motion-fast) var(--ease-standard),
+        transform var(--motion-fast) var(--ease-standard),
+        box-shadow var(--motion-fast) var(--ease-standard);
+    }
+
+    .site-name {
+      flex: 0 0 auto;
+      margin: 0;
+      direction: rtl;
+      color: #ffffff;
+      font-size: clamp(24px, 3vw, 33px);
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .site-name span {
+      color: var(--accent-strong);
+      text-shadow: 0 0 24px rgba(255, 0, 0, 0.24);
+    }
+
+    /* Hover فقط برای دستگاه‌هایی فعال می‌شود که ماوس واقعی دارند. */
+    @media (hover: hover) and (pointer: fine) {
+      .nav-link:hover {
+        color: #ffffff;
+        background: linear-gradient(135deg, #c90018, #950012);
+        border-color: rgba(255, 0, 0, 0.55);
+        box-shadow: 0 7px 22px rgba(255, 0, 0, 0.20);
+        transform: translateY(-2px);
+      }
+    }
+
+    .nav-link:active { transform: scale(0.98); }
+
+    /* =========================================================
+       5) کارت‌های کانال و گروه
+       عنوان، آدرس عکس و لینک هر مورد را در HTML عوض کن.
+       ========================================================= */
+    .social-items {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .social-item {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 220px;
+      direction: rtl;
+      align-items: center;
+      gap: 22px;
+      min-width: 0;
+      padding: 18px;
+      background: linear-gradient(110deg, rgba(18, 18, 18, 0.98), rgba(0, 0, 0, 0.96));
+      border: 1px solid var(--border);
+      border-radius: var(--radius-small);
+      transition: border-color var(--motion-normal) var(--ease-standard), box-shadow var(--motion-normal) var(--ease-standard), transform var(--motion-normal) var(--ease-standard);
+    }
+
+    .social-copy { min-width: 0; }
+
+    .social-item h3 {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 7px;
+      font-size: 20px;
+      font-weight: 900;
+    }
+
+    .social-item h3::before {
+      content: "";
+      width: 9px;
+      height: 9px;
+      border-radius: 3px;
+      background: var(--accent);
+      box-shadow: 0 0 14px rgba(255, 0, 0, 0.42);
+      transform: rotate(45deg);
+    }
+
+    .social-item p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    /* لینک دور تصویر کانال/گروه؛ کلیک و لمس روی کل تصویر عمل می‌کند. */
+    .social-image-link {
+      display: block;
+      width: 100%;
+      min-width: 0;
+      border-radius: 13px;
+      line-height: 0;
+      cursor: pointer;
+    }
+
+    .social-image {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      border: 1px solid rgba(255, 0, 0, 0.20);
+      border-radius: 13px;
+      background: #171717;
+      transition: transform var(--motion-normal) var(--ease-standard),
+                  border-color var(--motion-normal) var(--ease-standard);
+    }
+
+    .social-image-link:hover .social-image {
+      transform: scale(1.015);
+      border-color: var(--accent-strong);
+    }
+
+    .social-image-link:active .social-image {
+      transform: scale(.99);
+    }
+
+    /* =========================================================
+       6) قیمت دلار و TON
+       قیمت‌ها از API دریافت می‌شوند؛ کارت‌ها استایل مشترک دارند.
+       ========================================================= */
+    .price-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .price-card {
+      position: relative;
+      display: grid;
+      grid-template-columns: 54px minmax(0, 1fr) auto;
+      direction: rtl;
+      align-items: center;
+      gap: 17px;
+      min-width: 0;
+      padding: 20px 21px;
+      overflow: hidden;
+      background: linear-gradient(110deg, rgba(18, 18, 18, 0.98), rgba(0, 0, 0, 0.98));
+      border: 1px solid var(--border);
+      border-radius: var(--radius-small);
+      transition: border-color var(--motion-normal) var(--ease-standard), box-shadow var(--motion-normal) var(--ease-standard), transform var(--motion-normal) var(--ease-standard);
+    }
+
+    .price-card::after {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 3px;
+      background: linear-gradient(180deg, var(--accent-strong), var(--purple));
+      opacity: .9;
+    }
+
+    .price-icon {
+      display: grid;
+      place-items: center;
+      width: 54px;
+      height: 54px;
+      color: var(--accent-strong);
+      background: rgba(255, 0, 0, 0.10);
+      border: 1px solid rgba(255, 0, 0, 0.18);
+      border-radius: 16px;
+    }
+
+    .price-icon svg { width: 27px; height: 27px; }
+
+    .price-info { min-width: 0; }
+
+    .price-card h3 {
+      margin: 0 0 3px;
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .price-unit {
+      margin: 0;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .price-output {
+      min-width: 0;
+      text-align: left;
+    }
+
+    .price-value {
+      display: block;
+      color: var(--accent-strong);
+      font-size: clamp(22px, 3vw, 29px);
+      font-weight: 900;
+      line-height: 1.5;
+      direction: ltr;
+      text-align: left;
+      overflow-wrap: anywhere;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .price-status {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 10px;
+      text-align: left;
+    }
+
+    .live-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+      color: #ff3b4d;
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    .live-label::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #f0182c;
+      box-shadow: 0 0 10px rgba(255, 0, 0, .55);
+    }
+
+    /* =========================================================
+       7) جای خالی ابزار تبدیل و معرفی TON
+       این قسمت‌ها فعلاً فقط محل قرارگیری محتوای مرحله بعد هستند.
+       ========================================================= */
+    .converter-placeholder {
+      display: grid;
+      place-items: center;
+      min-height: 145px;
+      padding: 25px;
+      color: rgba(255,255,255,0.72);
+      text-align: center;
+      background: repeating-linear-gradient(135deg, rgba(255, 0, 0, 0.035) 0 10px, transparent 10px 20px), #111111;
+      border: 1px dashed rgba(255, 0, 0, 0.36);
+      border-radius: var(--radius-small);
+    }
+
+    /* ابزار محاسبه TON؛ دکمه‌ها و فیلدها از یک سیستم رنگ و حرکت مشترک استفاده می‌کنند. */
+    .converter-card {
+      display: grid;
+      gap: 18px;
+      padding: 22px;
+      background: linear-gradient(145deg, #121212, #080808);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-small);
+    }
+
+    .converter-modes {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .mode-button {
+      min-height: 48px;
+      padding: 10px 14px;
+      color: var(--text);
+      background: #171717;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      cursor: pointer;
+      transition: color var(--motion-normal) var(--ease-standard),
+                  background var(--motion-normal) var(--ease-standard),
+                  border-color var(--motion-normal) var(--ease-standard),
+                  transform var(--motion-normal) var(--ease-standard),
+                  box-shadow var(--motion-normal) var(--ease-standard);
+    }
+
+    .mode-button[aria-pressed="true"] {
+      color: #ffffff;
+      background: linear-gradient(135deg, #bd0018, #78000f);
+      border-color: rgba(255, 40, 60, .75);
+      box-shadow: 0 8px 24px rgba(220, 0, 28, .18);
+    }
+
+    .mode-button:active { transform: scale(.985); }
+
+    .converter-fields {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: stretch;
+      gap: 14px;
+    }
+
+    .converter-field {
+      display: grid;
+      align-content: start;
+      gap: 9px;
+      min-width: 0;
+      padding: 17px;
+      background: #0b0b0b;
+      border: 1px solid var(--border);
+      border-radius: 15px;
+    }
+
+    .converter-field label {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .converter-input {
+      width: 100%;
+      min-height: 54px;
+      padding: 11px 13px;
+      color: #ffffff;
+      background: #171717;
+      border: 1px solid rgba(255,255,255,.16);
+      border-radius: 11px;
+      outline: none;
+      direction: ltr;
+      text-align: left;
+      font-size: 20px;
+      transition: border-color var(--motion-normal) var(--ease-standard), box-shadow var(--motion-normal) var(--ease-standard);
+    }
+
+    .converter-input:focus {
+      border-color: var(--accent-strong);
+      box-shadow: 0 0 0 3px rgba(224, 0, 27, .16);
+    }
+
+    .converter-result {
+      display: flex;
+      align-items: center;
+      min-height: 54px;
+      padding: 11px 13px;
+      color: var(--accent-strong);
+      background: rgba(224, 0, 27, .08);
+      border: 1px solid rgba(224, 0, 27, .28);
+      border-radius: 11px;
+      direction: ltr;
+      text-align: left;
+      overflow-wrap: anywhere;
+      font-size: clamp(18px, 2.8vw, 23px);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .converter-note,
+    .converter-status {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .converter-status { min-height: 1.8em; }
+
+    /* =========================================================
+       کارت ربات Marlboro Gift Finder Bot
+       لوگوی سمت چپ لینک‌دار است؛ تصویر و آدرس ربات را از HTML عوض کن.
+       ========================================================= */
+    .bot-finder-card {
+      display: grid;
+      grid-template-columns: 156px minmax(0, 1fr);
+      direction: ltr; /* تصویر سمت چپ و توضیحات سمت راست قرار می‌گیرند. */
+      align-items: center;
+      gap: 24px;
+      min-width: 0;
+      padding: 22px;
+      background: linear-gradient(115deg, rgba(28, 0, 4, .58), #0b0b0b 58%);
+      border: 1px solid rgba(224, 0, 27, .32);
+      border-radius: var(--radius-small);
+      transition: border-color var(--motion-normal) var(--ease-standard),
+                  box-shadow var(--motion-normal) var(--ease-standard),
+                  transform var(--motion-normal) var(--ease-standard);
+    }
+
+    .bot-logo-link {
+      display: grid;
+      justify-items: center;
+      gap: 9px;
+      min-width: 0;
+      padding: 10px;
+      color: var(--accent-strong);
+      text-align: center;
+      text-decoration: none;
+      background: rgba(224, 0, 27, .07);
+      border: 1px solid rgba(224, 0, 27, .28);
+      border-radius: 20px;
+      transition: background var(--motion-normal) var(--ease-standard),
+                  border-color var(--motion-normal) var(--ease-standard),
+                  transform var(--motion-normal) var(--ease-standard);
+    }
+
+    .bot-logo-image {
+      display: block;
+      width: 100%;
+      max-width: 126px;
+      aspect-ratio: 1;
+      object-fit: cover;
+      border-radius: 16px;
+    }
+
+    .bot-logo-caption {
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .bot-finder-copy {
+      min-width: 0;
+      direction: rtl;
+      text-align: right;
+    }
+
+    .bot-finder-copy h3 {
+      margin: 0 0 9px;
+      color: #fff;
+      font-size: clamp(18px, 2.3vw, 23px);
+      line-height: 1.6;
+    }
+
+    .bot-finder-copy p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 2.1;
+    }
+
+    .bot-finder-copy .bot-finder-hint {
+      margin-top: 9px;
+      color: var(--accent-strong);
+      font-size: 12px;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .bot-finder-card:hover {
+        border-color: var(--accent-strong);
+        box-shadow: 0 16px 38px rgba(170, 0, 20, .14);
+        transform: translateY(-2px);
+      }
+
+      .bot-logo-link:hover {
+        background: rgba(224, 0, 27, .13);
+        border-color: var(--accent-strong);
+        transform: scale(1.025);
+      }
+    }
+
+    /* متن‌های فارسی محتوایی همیشه راست‌چین و خوانا نمایش داده می‌شوند. */
+    .article-copy {
+      padding: 22px;
+      color: rgba(255,255,255,.82);
+      background: #111111;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-small);
+      direction: rtl;
+      text-align: right;
+      line-height: 2.15;
+      overflow-wrap: anywhere;
+    }
+
+    .article-copy p { margin: 0 0 13px; }
+    .article-copy p:last-child { margin-bottom: 0; }
+
+    .article-copy a {
+      color: var(--accent-strong);
+      text-decoration: none;
+      transition: color var(--motion-fast) var(--ease-standard);
+    }
+
+    .article-copy a:hover { color: #ffffff; }
+
+    .article-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 16px;
+      font-size: 12px;
+    }
+
+    .history-list {
+      display: grid;
+      gap: 12px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .history-list li {
+      padding: 13px 15px;
+      background: #0a0a0a;
+      border: 1px solid var(--border);
+      border-right: 3px solid var(--accent);
+      border-radius: 12px;
+    }
+
+    .history-date {
+      display: block;
+      margin-bottom: 3px;
+      color: var(--accent-strong);
+    }
+
+    /* =========================================================
+       8) فوتر
+       نام سازنده و لینک آن در همین قسمت HTML قابل تغییر است.
+       ========================================================= */
+    .site-footer {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 11px;
+      margin: 22px 0 30px;
+      padding: 18px;
+      color: var(--muted);
+      text-align: center;
+      background: rgba(0, 0, 0, 0.78);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+    }
+
+    .footer-credit {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .footer-credit a {
+      color: var(--accent-strong);
+      text-decoration: none;
+      transition: color var(--motion-fast) var(--ease-standard);
+    }
+
+    .telegram-mark {
+      width: 33px;
+      height: 33px;
+      flex: 0 0 auto;
+      filter: drop-shadow(0 5px 12px rgba(255, 0, 0, .25));
+    }
+
+    /* =========================================================
+       9) سیستم انیمیشن یکپارچه
+       ورود بخش‌ها فقط با IntersectionObserver و هنگام نزدیک شدن به دید اجرا می‌شود.
+       فقط opacity و transform تغییر می‌کنند تا چیدمان صفحه جابه‌جا نشود.
+       ========================================================= */
+    .motion-reveal {
+      opacity: 1;
+      transform: none;
+    }
+
+    .motion-ready .motion-reveal:not(.is-visible) {
+      opacity: 0;
+      transform: translate3d(0, 16px, 0);
+    }
+
+    .motion-reveal.is-visible {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+      transition:
+        opacity var(--motion-entry) var(--ease-standard),
+        transform var(--motion-entry) var(--ease-standard);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .social-item:hover,
+      .price-card:hover {
+        border-color: var(--border-strong);
+        box-shadow: 0 14px 36px rgba(0, 0, 0, 0.19);
+        transform: translateY(-2px);
+      }
+
+      .footer-credit a:hover { color: #ffffff; }
+    }
+
+    /* =========================================================
+       10) واکنش‌گرایی تبلت و موبایل
+       در موبایل فاصله‌های کناری کمتر و آیتم‌ها زیر هم قرار می‌گیرند.
+       ========================================================= */
+    @media (max-width: 760px) {
+      /* هدر موبایل به دلیل دو ردیف بودن بلندتر است؛ مقصد لینک‌ها پایین‌تر قرار بگیرد. */
+      html { scroll-padding-top: 205px; }
+      .site-header { top: 8px; }
+      .container { width: min(100% - 28px, var(--content-width)); }
+
+      .panel {
+        margin-top: 15px;
+        padding: 19px;
+        border-radius: 19px;
+      }
+
+      .top-intro {
+        direction: rtl;
+        grid-template-columns: 1fr;
+        justify-items: center;
+        gap: 17px;
+        margin-top: 14px;
+        padding: 23px 18px;
+        text-align: center;
+      }
+
+      .logo-frame { width: 112px; border-radius: 23px; }
+      .intro-copy { text-align: center; }
+      .intro-copy h1 { font-size: 23px; }
+      .intro-eyebrow { justify-content: center; }
+      .intro-lines { justify-items: center; }
+      .intro-lines p { justify-content: center; font-size: 13px; }
+      .intro-lines p::before { display: none; }
+
+      .site-header { padding: 17px; }
+      .header-inner { flex-direction: column; align-items: stretch; gap: 15px; }
+      .site-name { order: -1; text-align: center; white-space: normal; }
+      .main-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .nav-link { min-height: 44px; padding: 9px 7px; font-size: 12px; }
+
+      .section-title { font-size: 19px; }
+      .section-heading { margin-bottom: 16px; }
+      .social-item { grid-template-columns: 1fr; gap: 13px; padding: 15px; }
+      .social-item h3 { font-size: 18px; }
+      .social-image { width: min(100%, 340px); }
+
+      .price-card { grid-template-columns: 44px minmax(0, 1fr); gap: 12px; padding: 16px; }
+      .price-icon { width: 44px; height: 44px; border-radius: 13px; }
+      .price-icon svg { width: 23px; height: 23px; }
+      .price-output { grid-column: 2; text-align: right; }
+      .price-value, .price-status { text-align: right; }
+      .price-value { font-size: 25px; }
+      .price-card h3 { font-size: 15px; }
+      .price-unit { font-size: 10px; }
+
+      .converter-fields { grid-template-columns: 1fr; }
+      .converter-card { padding: 15px; }
+      .converter-field { padding: 14px; }
+      .bot-finder-card { grid-template-columns: 104px minmax(0, 1fr); gap: 14px; padding: 15px; }
+      .bot-logo-link { padding: 7px; border-radius: 15px; }
+      .bot-logo-image { max-width: 88px; border-radius: 12px; }
+      .bot-finder-copy h3 { font-size: 17px; }
+      .bot-finder-copy p { font-size: 12px; line-height: 1.95; }
+      .bot-finder-copy .bot-finder-hint { font-size: 11px; }
+      .article-copy { padding: 17px; line-height: 2.05; }
+      .site-footer { margin: 15px 0 20px; padding: 15px; }
+    }
+
+    @media (max-width: 380px) {
+      .container { width: calc(100% - 20px); }
+      .panel { padding: 15px; }
+      .top-intro { padding: 20px 14px; }
+      .site-header { padding: 14px; }
+      .nav-link { font-size: 11px; }
+      .price-card { padding: 14px; }
+      .bot-finder-card { grid-template-columns: 84px minmax(0, 1fr); gap: 10px; padding: 12px; }
+      .bot-logo-image { max-width: 72px; }
+      .bot-logo-caption { font-size: 10px; }
+      .bot-finder-copy h3 { font-size: 15px; }
+      .bot-finder-copy p { font-size: 11px; }
+    }
+
+    /* =========================================================
+       11) دسترسی‌پذیری: احترام به تنظیم کاهش حرکت دستگاه کاربر
+       در این حالت اسکرول نرم و انیمیشن‌های تزئینی خاموش می‌شوند.
+       ========================================================= */
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      .motion-ready .motion-reveal:not(.is-visible),
+      .motion-reveal,
+      .motion-reveal.is-visible {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+    }
+
+
+    /* =========================================================
+       12) شاشة الترحيب والتحميل لمدة خمس ثوانٍ
+       بعد اكتمال الشريط تختفي الشاشة ويظهر الموقع بتأثير Fade.
+       ========================================================= */
+    .welcome-screen {
+      display: none;
+    }
+
+    .js .welcome-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: #000000;
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 560ms var(--ease-standard), visibility 0s linear 560ms;
+    }
+
+    .welcome-screen.is-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .welcome-content {
+      width: min(520px, 100%);
+      text-align: center;
+    }
+
+    .welcome-title {
+      margin: 0 0 26px;
+      color: #ffffff;
+      font-size: clamp(24px, 5vw, 36px);
+      line-height: 1.65;
+      font-weight: 400;
+    }
+
+    .welcome-title span {
+      color: #ed1028;
+      white-space: nowrap;
+    }
+
+    .loader-track {
+      width: 100%;
+      height: 10px;
+      overflow: hidden;
+      direction: ltr;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      box-shadow: 0 0 24px rgba(255, 0, 0, 0.10);
+    }
+
+    .loader-progress {
+      display: block;
+      width: 0;
+      height: 100%;
+      background: linear-gradient(90deg, #a90014, #ff2338);
+      border-radius: inherit;
+      box-shadow: 0 0 18px rgba(255, 0, 0, 0.48);
+      animation: welcome-progress 5000ms linear forwards;
+    }
+
+    @keyframes welcome-progress {
+      from { width: 0; }
+      to { width: 100%; }
+    }
+
+    .site-content {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .js:not(.site-ready) .site-content {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .site-ready .site-content {
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 720ms var(--ease-standard);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .loader-progress { animation: none; width: 100%; }
+      .js .welcome-screen,
+      .welcome-screen.is-hidden,
+      .site-ready .site-content { transition-duration: 0.01ms; }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- صفحه خوش‌آمدگویی پنج‌ثانیه‌ای؛ متن و نام برند از همین قسمت قابل ویرایش است. -->
+  <div class="welcome-screen" id="welcome-screen" role="status" aria-live="polite">
+    <div class="welcome-content">
+      <p class="welcome-title">به وبسایت <span>MarlboroNFT</span> خوش آمدید</p>
+      <div class="loader-track" role="progressbar" aria-label="در حال بارگذاری سایت" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <span class="loader-progress" aria-hidden="true"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="site-content">
+  <main class="container">
+
+    <!-- =====================================================
+         بخش 1: معرفی بالای سایت
+         در دسکتاپ: لوگو سمت چپ و متن‌ها سمت راست است.
+         برای تعویض لوگو، src را به مسیر عکس خودت تغییر بده.
+         متن‌های H1 و چهار خط زیر آن کاملاً قابل ویرایش هستند.
+         ===================================================== -->
+    <section class="panel top-intro motion-reveal" id="home" aria-label="معرفی سایت">
+      <div class="logo-frame">
+        <img class="top-logo" src="assets/logo.jpg" alt="لوگوی سایت">
+      </div>
+
+      <div class="intro-copy">
+        <p class="intro-eyebrow">MarlboroNFT | مرجع تخصصی تلگرام گیفت</p>
+        <h1>یک مرجع تخصصی برای اکوسیستم تلگرام گیفت؛ شامل کلکسیون‌ها، انتشارها، فعالیت‌های بازار و تحلیل داده‌ها.</h1>
+        <div class="intro-lines">
+          <!-- نام مدیر پروژه و لینک پروفایل در همین خط قابل ویرایش است. -->
+          <p class="project-manager">مدیر پروژه: <a href="https://t.me/OrginalMarlboro" target="_blank" rel="noopener noreferrer">@OrginalMarlboro</a></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         بخش 2: هدر و منو
+         لینک کانال و گروه را با آدرس واقعی خودت جایگزین کن.
+         نام سایت در تگ site-name نوشته شده است.
+         ===================================================== -->
+    <header class="panel site-header motion-reveal">
+      <div class="header-inner">
+        <nav class="main-nav" aria-label="منوی اصلی">
+          <a class="nav-link" href="https://t.me/MarlboroGift" target="_blank" rel="noopener noreferrer">کانال تلگرام</a>
+          <a class="nav-link" href="https://t.me/MarlboroGiftGp" target="_blank" rel="noopener noreferrer">گروه تلگرام</a>
+          <a class="nav-link" href="#home">خانه</a>
+          <a class="nav-link" href="#about">درباره ما</a>
+        </nav>
+
+        <p class="site-name">Marlboro<span>NFT</span></p>
+      </div>
+    </header>
+
+    <!-- =====================================================
+         بخش 3: کانال و گروه
+         برای تعویض عکس، src را تغییر بده.
+         متن توضیحی زیر عنوان هم قابل ویرایش است.
+         ===================================================== -->
+    <section class="panel motion-reveal" aria-labelledby="social-title">
+      <div class="section-heading">
+        <span class="heading-mark" aria-hidden="true"></span>
+        <h2 class="section-title" id="social-title">راه‌های ارتباطی</h2>
+      </div>
+
+      <div class="social-items">
+        <article class="social-item">
+          <div class="social-copy">
+            <h3>چنل</h3>
+            <p>برای دنبال کردن آخرین اخبار و اطلاعیه‌ها به کانال ما سر بزن.</p>
+          </div>
+          <!-- لینک عکس کانال: نام کاربری واقعی کانال را به جای YOUR_CHANNEL_USERNAME قرار بده. -->
+          <a class="social-image-link" href="https://t.me/MarlboroGift" target="_blank" rel="noopener noreferrer" aria-label="باز کردن کانال تلگرام">
+            <img class="social-image" src="assets/channel.png" alt="باز کردن کانال تلگرام">
+          </a>
+        </article>
+
+        <article class="social-item">
+          <div class="social-copy">
+            <h3>گروه</h3>
+            <p>برای گفت‌وگو و ارتباط با اعضای جامعه به گروه ما بپیوند.</p>
+          </div>
+          <!-- لینک عکس گروه: نام کاربری واقعی گروه را به جای YOUR_GROUP_USERNAME قرار بده. -->
+          <a class="social-image-link" href="https://t.me/MarlboroGiftGp" target="_blank" rel="noopener noreferrer" aria-label="باز کردن گروه تلگرام">
+            <img class="social-image" src="assets/agp.png" alt="باز کردن گروه تلگرام">
+          </a>
+        </article>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         بخش 4: قیمت‌های لحظه‌ای
+         قیمت تتر از بازار USDT/IRT نوبیتکس می‌آید و ریال به تومان تبدیل می‌شود.
+         قیمت TON از API عمومی CoinGecko و شناسه the-open-network دریافت می‌شود.
+         ===================================================== -->
+    <section class="panel motion-reveal" aria-labelledby="prices-title">
+      <div class="section-heading">
+        <span class="heading-mark" aria-hidden="true"></span>
+        <h2 class="section-title" id="prices-title">قیمت‌های لحظه‌ای</h2>
+      </div>
+
+      <div class="price-grid">
+        <article class="price-card">
+          <div class="price-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2.8v18.4M16.5 6.2H9.8a3.1 3.1 0 0 0 0 6.2h4.4a3.1 3.1 0 0 1 0 6.2H7.2" />
+            </svg>
+          </div>
+          <div class="price-info">
+            <h3>قیمت دلار به تومان</h3>
+            <p class="price-unit">بر پایه قیمت تتر در بازار ایران</p>
+          </div>
+          <div class="price-output">
+            <strong class="price-value" id="dollar-price">در حال دریافت...</strong>
+            <p class="price-status" id="dollar-status" aria-live="polite">در حال اتصال به API...</p>
+          </div>
+        </article>
+
+        <article class="price-card">
+          <div class="price-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M7 8.2h10M7 12h10M7 15.8h10M10 5.2l-2 13.6M16 5.2l-2 13.6" />
+            </svg>
+          </div>
+          <div class="price-info">
+            <h3>قیمت TON به دلار</h3>
+            <p class="price-unit">USDT برای هر 1 TON</p>
+          </div>
+          <div class="price-output">
+            <strong class="price-value" id="ton-price">در حال دریافت...</strong>
+            <p class="price-status" id="ton-status" aria-live="polite">در حال اتصال به API...</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         بخش 5: محاسبه TON (گرام) به تومان
+         این ابزار از قیمت دلاری TON و نرخ تتر به تومانِ کارت بالا استفاده می‌کند.
+         برای انتخاب جهت تبدیل، یکی از دو دکمه را بزن و مقدار را وارد کن.
+         ===================================================== -->
+    <section class="panel motion-reveal" aria-labelledby="converter-title">
+      <div class="converter-heading-row">
+        <!-- دکمه هشدار در دورترین سمت چپ عنوان؛ با کلیک یا لمس، توضیح باز می‌شود. -->
+        <div class="estimate-warning">
+          <button
+            class="estimate-warning-button"
+            id="estimate-warning-toggle"
+            type="button"
+            aria-label="نمایش توضیح درباره تقریبی بودن قیمت"
+            aria-expanded="false"
+            aria-controls="estimate-warning-message"
+            title="هشدار درباره قیمت تقریبی"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10.3 3.9 2.7 17a2 2 0 0 0 1.7 3h15.2a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"></path>
+              <path d="M12 9v4"></path>
+              <path d="M12 17h.01"></path>
+            </svg>
+          </button>
+          <div class="estimate-warning-message" id="estimate-warning-message" role="note" hidden>
+            قیمت محاسبه‌شده تقریبی است؛ لطفاً مبلغ نهایی را خودتان هم بررسی کنید.
+          </div>
+        </div>
+        <div class="section-heading">
+          <span class="heading-mark" aria-hidden="true"></span>
+          <h2 class="section-title" id="converter-title">محاسبه‌ی TON (گرام) به تومان</h2>
+        </div>
+      </div>
+
+      <div class="converter-card" id="ton-converter">
+        <div class="converter-modes" role="group" aria-label="جهت تبدیل">
+          <button class="mode-button" id="mode-toman-to-ton" type="button" aria-pressed="true">تبدیل تومان به گرام</button>
+          <button class="mode-button" id="mode-ton-to-toman" type="button" aria-pressed="false">تبدیل گرام به تومان</button>
+        </div>
+
+        <div class="converter-fields">
+          <div class="converter-field">
+            <label id="converter-input-label" for="converter-input">مبلغ به تومان</label>
+            <input class="converter-input" id="converter-input" type="text" inputmode="decimal" autocomplete="off" placeholder="مثلاً ۱۰۰۰۰۰۰" aria-describedby="converter-note">
+          </div>
+          <div class="converter-field">
+            <label id="converter-output-label" for="converter-output">مقدار TON (گرام)</label>
+            <output class="converter-result" id="converter-output" for="converter-input">—</output>
+          </div>
+        </div>
+
+        <p class="converter-note" id="converter-note">محاسبه بر اساس قیمت لحظه‌ای TON به دلار و قیمت تتر به تومان انجام می‌شود؛ مقدار نهایی تقریبی است.</p>
+        <p class="converter-status" id="converter-status" aria-live="polite">در انتظار دریافت قیمت‌های زنده...</p>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         بخش 6: ربات Marlboro Gift Finder Bot
+         برای تعویض لوگو، مسیر src تصویر را تغییر بده یا فایل جایگزین را
+         با همین نام در پوشه assets قرار بده. برای اتصال ربات، لینک href را
+         با آدرس واقعی ربات تلگرام جایگزین کن.
+         ===================================================== -->
+    <section class="panel motion-reveal" id="gift-finder-bot" aria-labelledby="gift-finder-title">
+      <div class="section-heading">
+        <span class="heading-mark" aria-hidden="true"></span>
+        <h2 class="section-title" id="gift-finder-title">Marlboro Gift Finder Bot</h2>
+      </div>
+
+      <div class="bot-finder-card">
+        <!-- فقط لوگو قابل کلیک است و کاربر را به ربات تلگرام می‌برد. -->
+        <a class="bot-logo-link" href="https://t.me/TheGiftFinderBot" target="_blank" rel="noopener noreferrer" aria-label="باز کردن ربات Marlboro Gift Finder در تلگرام">
+          <img class="bot-logo-image" src="assets/botlogo.jpg" alt="لوگوی ربات Marlboro Gift Finder">
+          <span class="bot-logo-caption">باز کردن ربات</span>
+        </a>
+
+        <div class="bot-finder-copy">
+          <h3>Marlboro Gift Finder 🐉</h3>
+          <p>رباتی تخصصی برای جستجوی گیفت‌های تلگرام بر اساس مدل و پس‌زمینه دلخواه شما؛ گیفت موردنظرتان را پیدا کنید و لینک مستقیم آن را دریافت کنید! 🎁</p>
+          <p class="bot-finder-hint">برای باز کردن ربات روی لوگوی ربات بزنید.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         بخش 7: تون (گرام) چیست؟
+         متن فارسی و راست‌چین است و در همین قسمت قابل ویرایش می‌ماند.
+         ===================================================== -->
+    <section class="panel motion-reveal" id="ton-info" aria-labelledby="ton-title">
+      <div class="section-heading">
+        <span class="heading-mark" aria-hidden="true"></span>
+        <h2 class="section-title" id="ton-title">تون (گرام) چیست؟</h2>
+      </div>
+      <div class="article-copy">
+        <p>TON (The Open Network) یک بلاکچین غیرمتمرکز و سریع است که با اکوسیستم تلگرام ارتباط نزدیکی دارد. ارز دیجیتال بومی این شبکه، Toncoin با نماد TON است که برای پرداخت کارمزد تراکنش‌ها، انتقال دارایی‌ها و تعامل با برنامه‌های غیرمتمرکز استفاده می‌شود.</p>
+        <p>TON نقش مهمی در اکوسیستم Telegram Gifts و دارایی‌های دیجیتال مبتنی بر تلگرام دارد و امکان انتقال و معامله دارایی‌ها را در بستر بلاکچین فراهم می‌کند.</p>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         بخش 8: گیفت NFT چیست؟
+         متن توضیحی در این بخش مستقل و قابل ویرایش است.
+         ===================================================== -->
+    <section class="panel motion-reveal" aria-labelledby="gifts-title">
+      <div class="section-heading">
+        <span class="heading-mark" aria-hidden="true"></span>
+        <h2 class="section-title" id="gifts-title">گیفت NFT چیست؟</h2>
+      </div>
+      <div class="article-copy">
+        <p>Telegram NFT Gifts نسخه‌های کلکسیونی و قابل‌ارتقای گیفت‌های تلگرام هستند که با ویژگی‌های منحصربه‌فرد مانند مدل، پس‌زمینه، نماد و شماره اختصاصی شناخته می‌شوند.</p>
+        <p>این گیفت‌ها پس از تبدیل به نسخه کلکسیونی، می‌توانند در اکوسیستم تلگرام مورد استفاده قرار بگیرند و در صورت پشتیبانی از انتقال، روی شبکه TON به دیگر کاربران منتقل یا در بازارهای مربوطه معامله شوند.</p>
+        <p>هر گیفت می‌تواند از نظر کمیابی، ویژگی‌ها و ارزش بازار با گیفت‌های دیگر متفاوت باشد و همین موضوع آن‌ها را به بخشی جذاب از دنیای کلکسیون‌های دیجیتال تبدیل کرده است.</p>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         بخش 9: تاریخچه تلگرام
+         تاریخ‌ها و نقش بنیان‌گذاران بر اساس منابع رسمی تلگرام درج شده‌اند.
+         ===================================================== -->
+    <section class="panel motion-reveal" aria-labelledby="history-title">
+      <div class="section-heading">
+        <span class="heading-mark" aria-hidden="true"></span>
+        <h2 class="section-title" id="history-title">تاریخچه‌ی تلگرام</h2>
+      </div>
+      <div class="article-copy">
+        <p>تلگرام یک پیام‌رسان ابری با تمرکز بر سرعت و امنیت است که توسط پاول دورف پایه‌گذاری شد. برادر او، نیکلای دورف، نیز در توسعه‌ی بخش فنی نقش مهمی داشت و پروتکل اختصاصی MTProto را طراحی کرد.</p>
+        <ul class="history-list">
+          <li><span class="history-date">۱۴ اوت ۲۰۱۳</span>نسخه‌ی تلگرام برای سیستم‌عامل iOS منتشر شد و فعالیت عمومی این پیام‌رسان آغاز شد.</li>
+          <li><span class="history-date">۲۰ اکتبر ۲۰۱۳</span>نسخه‌ی آلفای تلگرام برای اندروید به‌طور رسمی منتشر شد.</li>
+          <li><span class="history-date">نقش بنیان‌گذاران</span>پاول دورف بنیان‌گذار و مدیرعامل تلگرام است؛ نیکلای دورف در توسعه‌ی فناوری و پروتکل MTProto مشارکت داشته است.</li>
+        </ul>
+        <p>تلگرام به‌مرور از یک پیام‌رسان ساده فراتر رفت و با اضافه‌شدن کانال‌ها، گروه‌ها، ربات‌ها، امکانات توسعه‌دهندگان و دارایی‌های دیجیتال، به بستری گسترده برای ارتباط و خدمات آنلاین تبدیل شد.</p>
+        <div class="article-links">
+          <a href="https://telegram.org/evolution" target="_blank" rel="noopener noreferrer">مشاهده خط زمانی رسمی تلگرام</a>
+          <a href="https://telegram.org/faq" target="_blank" rel="noopener noreferrer">سؤالات متداول و اطلاعات بنیان‌گذاران</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         بخش 10: درباره ما
+         متن، ایموجی‌ها و لینک مدیر پروژه از این قسمت قابل ویرایش است.
+         ===================================================== -->
+    <section class="panel motion-reveal" id="about" aria-labelledby="about-title">
+      <div class="section-heading">
+        <span class="heading-mark" aria-hidden="true"></span>
+        <h2 class="section-title" id="about-title">درباره‌ی ما</h2>
+      </div>
+      <div class="article-copy">
+        <p>یک مرجع تخصصی برای اکوسیستم تلگرام گیفت؛ شامل کلکسیون‌ها، انتشارها، فعالیت‌های بازار و تحلیل داده‌ها. <a href="https://web.splus.ir/img-apple-64/1f409.png" target="_blank" rel="noopener noreferrer">🐉</a> <a href="https://web.splus.ir/img-apple-64/1f947.png" target="_blank" rel="noopener noreferrer">🥇</a></p>
+        <p>ما از نخستین روزهای انتشار گیفت‌های تلگرامی فعالیت خود را آغاز کرده‌ایم و با تمرکز بر این اکوسیستم، به‌صورت تخصصی اخبار، رویدادها و تحولات دنیای تلگرام را پوشش می‌دهیم.</p>
+        <p>هدف ما ارائه اطلاعات دقیق، به‌روز و کاربردی درباره تلگرام گیفت، بررسی بازار و معرفی فرصت‌های جدید این حوزه است.</p>
+        <p>همچنین به‌صورت روزانه میزبان جوایز، قرعه‌کشی‌ها و چالش‌های رایگان متنوع برای همراهان خود هستیم. <a href="https://web.splus.ir/img-apple-64/1f381.png" target="_blank" rel="noopener noreferrer">🎁</a></p>
+        <p>مدیر پروژه: <a href="https://t.me/OrginalMarlboro" target="_blank" rel="noopener noreferrer">@OrginalMarlboro</a></p>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         بخش 11: فوتر؛ آخرین بخش سایت
+         لینک و نام سازنده را در همین قسمت ویرایش کن.
+         ===================================================== -->
+    <footer class="site-footer motion-reveal">
+      <svg class="telegram-mark" viewBox="0 0 48 48" role="img" aria-label="لوگوی تلگرام">
+        <circle cx="24" cy="24" r="23" fill="#d9001b" />
+        <path d="M10.2 23.2 36.1 13c1.2-.5 2.3.3 1.9 1.8l-4.4 20.7c-.3 1.5-1.2 1.8-2.4 1.1l-7.1-5.2-3.4 3.3c-.4.4-.7.7-1.4.7l.5-7.2 13.1-11.8c.6-.5-.1-.8-.9-.3L15.8 26.2l-7-2.2c-1.5-.5-1.5-1.5 1.4-2.6Z" fill="#ffffff" />
+      </svg>
+      <p class="footer-credit">ساخته شده توسط <a href="https://t.me/aiiata" target="_blank" rel="noopener noreferrer">@aiiata</a></p>
+    </footer>
+
+  </main>
+  </div><!-- پایان محتوای اصلی سایت -->
+
+  <script>
+    /* =========================================================
+       A) سیستم ورود انیمیشنی بخش‌ها
+       از IntersectionObserver استفاده می‌کند تا انیمیشن فقط برای بخش‌های
+       نزدیک صفحه اجرا شود. اگر مرورگر پشتیبانی نکند، محتوا عادی نمایش داده می‌شود.
+       ========================================================= */
+    /* =========================================================
+       0) پایان صفحه خوش‌آمدگویی
+       پس از پنج ثانیه، صفحه ترغیب به‌نرمی محو و سایت نمایان می‌شود.
+       ========================================================= */
+    (function setupWelcomeScreen() {
+      const welcomeScreen = document.getElementById("welcome-screen");
+      const progressBar = welcomeScreen?.querySelector('[role="progressbar"]');
+      const startedAt = performance.now();
+      const duration = 5000;
+
+      // مقدار پیشرفت برای فناوری‌های کمکی نیز به‌روزرسانی می‌شود.
+      const progressTimer = window.setInterval(() => {
+        const progress = Math.min(100, Math.round(((performance.now() - startedAt) / duration) * 100));
+        progressBar?.setAttribute("aria-valuenow", String(progress));
+        if (progress >= 100) window.clearInterval(progressTimer);
+      }, 100);
+
+      window.setTimeout(() => {
+        document.documentElement.classList.add("site-ready");
+        welcomeScreen?.classList.add("is-hidden");
+        progressBar?.setAttribute("aria-valuenow", "100");
+      }, duration);
+    })();
+
+    (function setupSectionAnimations() {
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const animatedSections = document.querySelectorAll(".motion-reveal");
+
+      // اگر کاربر کاهش حرکت را فعال کرده باشد، همه بخش‌ها بدون انیمیشن دیده می‌شوند.
+      if (reduceMotion || !("IntersectionObserver" in window)) {
+        animatedSections.forEach((section) => section.classList.add("is-visible"));
+        return;
+      }
+
+      // کلاس فقط بعد از آماده بودن observer اضافه می‌شود تا محتوا مخفی نماند.
+      document.documentElement.classList.add("motion-ready");
+
+      const sectionObserver = new IntersectionObserver((entries, observer) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target); // هر بخش فقط یک بار انیمیشن ورود می‌گیرد.
+          }
+        });
+      }, {
+        root: null,
+        threshold: 0.08,
+        rootMargin: "0px 0px -5% 0px"
+      });
+
+      animatedSections.forEach((section) => sectionObserver.observe(section));
+    })();
+
+    /* =========================================================
+       B) دریافت قیمت‌ها از API
+       اگر خواستی منبع قیمت را عوض کنی، آدرس‌های زیر را تغییر بده.
+       هیچ API Key یا رمز عبوری در این نسخه لازم نیست.
+       ========================================================= */
+
+    // API عمومی نوبیتکس برای آخرین قیمت بازار USDT/IRT.
+    const NOBITEX_ORDERBOOK_API = "https://apiv2.nobitex.ir/v3/orderbook/USDTIRT";
+    // مسیر جایگزین آمار بازار، در صورت مشکل داشتن مسیر اول.
+    const NOBITEX_STATS_API = "https://apiv2.nobitex.ir/market/stats?srcCurrency=usdt&dstCurrency=rls";
+    // API عمومی CoinGecko برای دریافت قیمت TON به دلار؛ همان endpoint درخواستی.
+    const TON_PRICE_API = "https://api.coingecko.com/api/v3/simple/price?ids=the-open-network&vs_currencies=usd";
+
+    // قیمت‌ها در شروع صفحه و سپس هر 60 ثانیه به‌روزرسانی می‌شوند.
+    const PRICE_REFRESH_INTERVAL = 60000;
+
+    const tomanFormatter = new Intl.NumberFormat("fa-IR", { maximumFractionDigits: 0 });
+    const tonFormatter = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 5 });
+
+    // جلوگیری از درخواست‌های هم‌زمان در صورت کند بودن اینترنت یا API.
+    let priceRefreshInProgress = false;
+
+    // آخرین نرخ‌های موفق، به‌صورت مشترک در کارت قیمت و ابزار تبدیل استفاده می‌شوند.
+    let usdTomanPrice = null;
+    let tonUsdPrice = null;
+
+    // دریافت JSON با محدودیت 10 ثانیه‌ای؛ در صورت قطع ارتباط درخواست متوقف می‌شود.
+    async function fetchJson(url) {
+      const controller = new AbortController();
+      const timeoutId = window.setTimeout(() => controller.abort(), 10000);
+
+      try {
+        const response = await fetch(url, {
+          method: "GET",
+          cache: "no-store",
+          headers: { "Accept": "application/json" },
+          signal: controller.signal
+        });
+
+        if (!response.ok) throw new Error("پاسخ API ناموفق بود: " + response.status);
+        return await response.json();
+      } finally {
+        window.clearTimeout(timeoutId);
+      }
+    }
+
+    // نمایش زمان آخرین به‌روزرسانی در کنار مقدار قیمت.
+    function updatePriceStatus(element, sourceLabel) {
+      element.textContent = sourceLabel + " · " + new Date().toLocaleTimeString("fa-IR");
+    }
+
+    // دریافت قیمت تتر از نوبیتکس و تبدیل ریال به تومان.
+    async function loadDollarPrice() {
+      const priceElement = document.getElementById("dollar-price");
+      const statusElement = document.getElementById("dollar-status");
+
+      try {
+        let priceInRial;
+        let sourceLabel = "نوبیتکس";
+
+        try {
+          const orderbook = await fetchJson(NOBITEX_ORDERBOOK_API);
+          priceInRial = Number(orderbook.lastTradePrice);
+          if (!Number.isFinite(priceInRial) || priceInRial <= 0) {
+            throw new Error("قیمت معتبر از دفتر سفارش دریافت نشد.");
+          }
+        } catch (primaryError) {
+          const statsData = await fetchJson(NOBITEX_STATS_API);
+          const market = statsData?.stats?.["usdt-rls"];
+          priceInRial = Number(market?.latest);
+          sourceLabel = "نوبیتکس · آمار بازار";
+          if (!Number.isFinite(priceInRial) || priceInRial <= 0) throw primaryError;
+        }
+
+        // واحد خروجی API ریال است؛ برای نمایش تومان بر 10 تقسیم می‌کنیم.
+        usdTomanPrice = priceInRial / 10;
+        priceElement.textContent = tomanFormatter.format(usdTomanPrice);
+        updatePriceStatus(statusElement, sourceLabel);
+        updateConverter();
+      } catch (error) {
+        usdTomanPrice = null;
+        console.error("Dollar API error:", error);
+        priceElement.textContent = "فعلاً در دسترس نیست";
+        statusElement.textContent = "اتصال برقرار نشد؛ بعداً دوباره تلاش می‌شود.";
+        updateConverter();
+      }
+    }
+
+    // دریافت قیمت هر TON از بازار TON/USDT.
+    async function loadTonPrice() {
+      const priceElement = document.getElementById("ton-price");
+      const statusElement = document.getElementById("ton-status");
+
+      try {
+        const data = await fetchJson(TON_PRICE_API);
+        const price = Number(data?.["the-open-network"]?.usd);
+        if (!Number.isFinite(price) || price <= 0) throw new Error("قیمت TON معتبر نیست.");
+
+        tonUsdPrice = price;
+        priceElement.textContent = "$ " + tonFormatter.format(price);
+        updatePriceStatus(statusElement, "CoinGecko");
+        updateConverter();
+      } catch (error) {
+        tonUsdPrice = null;
+        console.error("TON API error:", error);
+        priceElement.textContent = "فعلاً در دسترس نیست";
+        statusElement.textContent = "اتصال برقرار نشد؛ بعداً دوباره تلاش می‌شود.";
+        updateConverter();
+      }
+    }
+
+    /* =========================================================
+       C) ابزار تبدیل تومان و TON
+       ورودی را از کاربر می‌گیرد و با دو نرخ زنده‌ی بالا محاسبه می‌کند.
+       هر بار که قیمت‌ها تازه شوند، خروجی نیز خودکار به‌روزرسانی می‌شود.
+       ========================================================= */
+    const converterInput = document.getElementById("converter-input");
+    const converterOutput = document.getElementById("converter-output");
+    const converterInputLabel = document.getElementById("converter-input-label");
+    const converterOutputLabel = document.getElementById("converter-output-label");
+    const converterStatus = document.getElementById("converter-status");
+    const modeTomanToTon = document.getElementById("mode-toman-to-ton");
+    const modeTonToToman = document.getElementById("mode-ton-to-toman");
+    const tonAmountFormatter = new Intl.NumberFormat("fa-IR", { maximumFractionDigits: 7 });
+    let converterMode = "toman-to-ton";
+
+    // ارقام فارسی و عربی را پیش از محاسبه به رقم انگلیسی تبدیل می‌کند.
+    function normalizeNumericInput(value) {
+      return String(value)
+        .replace(/[۰-۹]/g, digit => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit)))
+        .replace(/[٠-٩]/g, digit => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit)))
+        .replace(/[٬,]/g, "")
+        .replace(/٫/g, ".")
+        .replace(/[^0-9.]/g, "");
+    }
+
+    function updateConverterMode(mode) {
+      converterMode = mode;
+      const isTomanToTon = mode === "toman-to-ton";
+
+      modeTomanToTon.setAttribute("aria-pressed", String(isTomanToTon));
+      modeTonToToman.setAttribute("aria-pressed", String(!isTomanToTon));
+      converterInputLabel.textContent = isTomanToTon ? "مبلغ به تومان" : "مقدار TON (گرام)";
+      converterOutputLabel.textContent = isTomanToTon ? "مقدار TON (گرام)" : "مبلغ به تومان";
+      converterInput.placeholder = isTomanToTon ? "مثلاً ۱۰۰۰۰۰۰" : "مثلاً ۱۰";
+      converterInput.value = "";
+      converterOutput.textContent = "—";
+      converterStatus.textContent = "مقدار را وارد کن تا تبدیل انجام شود.";
+    }
+
+    function updateConverter() {
+      if (!converterInput || !converterOutput || !converterStatus) return;
+
+      if (!Number.isFinite(usdTomanPrice) || usdTomanPrice <= 0 || !Number.isFinite(tonUsdPrice) || tonUsdPrice <= 0) {
+        converterOutput.textContent = "—";
+        converterStatus.textContent = "برای محاسبه، دریافت قیمت زنده TON و تتر لازم است.";
+        return;
+      }
+
+      const rawAmount = normalizeNumericInput(converterInput.value.trim());
+      if (!rawAmount) {
+        converterOutput.textContent = "—";
+        converterStatus.textContent = "مقدار را وارد کن؛ قیمت‌ها به‌صورت خودکار به‌روز می‌شوند.";
+        return;
+      }
+
+      const amount = Number(rawAmount);
+      if (!Number.isFinite(amount) || amount < 0) {
+        converterOutput.textContent = "—";
+        converterStatus.textContent = "لطفاً یک عدد معتبر وارد کن.";
+        return;
+      }
+
+      // ارزش تقریبی یک TON به تومان = قیمت TON به دلار × نرخ تتر به تومان.
+      const oneTonInToman = tonUsdPrice * usdTomanPrice;
+      const converted = converterMode === "toman-to-ton"
+        ? amount / oneTonInToman
+        : amount * oneTonInToman;
+
+      if (!Number.isFinite(converted)) {
+        converterOutput.textContent = "—";
+        converterStatus.textContent = "محاسبه انجام نشد؛ مقدار ورودی را بررسی کن.";
+        return;
+      }
+
+      converterOutput.textContent = converterMode === "toman-to-ton"
+        ? tonAmountFormatter.format(converted) + " TON"
+        : tomanFormatter.format(converted) + " تومان";
+      converterStatus.textContent = "نرخ مبنا: هر TON حدود " + tomanFormatter.format(oneTonInToman) + " تومان · آخرین نرخ‌های دریافت‌شده";
+    }
+
+    // باز و بسته کردن پیام هشدار قیمت تقریبی؛ برای لمس و کلیک قابل استفاده است.
+    const estimateWarningToggle = document.getElementById("estimate-warning-toggle");
+    const estimateWarningMessage = document.getElementById("estimate-warning-message");
+
+    estimateWarningToggle?.addEventListener("click", () => {
+      if (!estimateWarningToggle || !estimateWarningMessage) return;
+      const shouldOpen = estimateWarningToggle.getAttribute("aria-expanded") !== "true";
+      estimateWarningToggle.setAttribute("aria-expanded", String(shouldOpen));
+
+      if (shouldOpen) {
+        estimateWarningMessage.hidden = false;
+        // فریم بعدی اجازه می‌دهد حالت اولیه قبل از Fade ثبت شود.
+        requestAnimationFrame(() => {
+          if (estimateWarningToggle.getAttribute("aria-expanded") === "true") {
+            estimateWarningMessage.classList.add("is-visible");
+          }
+        });
+      } else {
+        estimateWarningMessage.classList.remove("is-visible");
+        const hideMessage = () => {
+          // اگر کاربر سریع دوباره دکمه را زده باشد، پیام باز می‌ماند.
+          if (estimateWarningToggle.getAttribute("aria-expanded") !== "true") {
+            estimateWarningMessage.hidden = true;
+          }
+        };
+        estimateWarningMessage.addEventListener("transitionend", hideMessage, { once: true });
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          estimateWarningMessage.hidden = true;
+        }
+      }
+    });
+
+    modeTomanToTon?.addEventListener("click", () => updateConverterMode("toman-to-ton"));
+    modeTonToToman?.addEventListener("click", () => updateConverterMode("ton-to-toman"));
+    converterInput?.addEventListener("input", updateConverter);
+
+    // اجرای دو درخواست قیمت؛ در هر لحظه فقط یک نوبت به‌روزرسانی اجرا می‌شود.
+    async function refreshPrices() {
+      if (priceRefreshInProgress) return;
+      priceRefreshInProgress = true;
+      try {
+        await Promise.allSettled([loadDollarPrice(), loadTonPrice()]);
+      } finally {
+        priceRefreshInProgress = false;
+      }
+    }
+
+    refreshPrices();
+    window.setInterval(refreshPrices, PRICE_REFRESH_INTERVAL);
+  </script>
+</body>
+</html>
